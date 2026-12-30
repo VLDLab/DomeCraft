@@ -1,0 +1,264 @@
+{
+  "id": "domecraft",
+  "name": "DomeCraft",
+  "version": "0.5.1",
+  "description": "VLDLab | Solid domes, FDM layouts and CNC studies",
+  "capabilities": [
+    "commands@0.1"
+  ],
+  "runtime": {
+    "module": "dome.wasm",
+    "commands": [
+      "component.create",
+      "timeline.add",
+      "occurrence.copy",
+      "occurrence.move",
+      "appearance.assign"
+    ],
+    "limits": {
+      "fuel": 35000000000,
+      "memory_mib": 64,
+      "host_calls": 256,
+      "deadline_ms": 25000
+    },
+    "entries": [
+      {
+        "name": "dome",
+        "effect": "edit",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "title": "Материал · FDM / дерево",
+              "default": "FDM",
+              "enum": [
+                "FDM",
+                "CNC"
+              ]
+            },
+            "view": {
+              "type": "string",
+              "title": "Dome — купол / Layout — раскладка",
+              "default": "Dome",
+              "enum": [
+                "Dome",
+                "Layout"
+              ]
+            },
+            "frequency": {
+              "type": "string",
+              "title": "Частота V",
+              "default": "2",
+              "enum": [
+                "2",
+                "4",
+                "6"
+              ]
+            },
+            "diameter": {
+              "type": "number",
+              "title": "Диаметр по узлам, мм",
+              "default": 4000,
+              "minimum": 100,
+              "maximum": 50000
+            },
+            "scale": {
+              "type": "string",
+              "title": "Масштаб",
+              "default": "1:10",
+              "enum": [
+                "1:10",
+                "1:1",
+                "1:2",
+                "1:5",
+                "1:15",
+                "1:20",
+                "1:25",
+                "1:50"
+              ]
+            },
+            "mark": {
+              "type": "boolean",
+              "title": "Гравировка кода",
+              "default": true
+            },
+            "gap": {
+              "type": "number",
+              "title": "Зазор на сторону, мм",
+              "default": 0.15,
+              "minimum": 0.05,
+              "maximum": 0.3
+            },
+            "thickness": {
+              "type": "number",
+              "title": "FDM · толщина, мм",
+              "default": 2,
+              "minimum": 1.2,
+              "maximum": 18,
+              "x-solidcraft-visible-when": {
+                "field": "mode",
+                "eq": "FDM"
+              }
+            },
+            "dog": {
+              "type": "string",
+              "title": "FDM · Dogbone R, мм",
+              "default": "0.4",
+              "enum": [
+                "0.4",
+                "0.25",
+                "0"
+              ],
+              "x-solidcraft-visible-when": {
+                "field": "mode",
+                "eq": "FDM"
+              }
+            },
+            "bed": {
+              "type": "number",
+              "title": "FDM · сторона стола, мм",
+              "default": 256,
+              "minimum": 100,
+              "maximum": 600,
+              "x-solidcraft-visible-when": {
+                "field": "mode",
+                "eq": "FDM"
+              }
+            },
+            "board": {
+              "type": "number",
+              "title": "CNC · толщина доски, мм",
+              "default": 18,
+              "minimum": 12,
+              "maximum": 60,
+              "x-solidcraft-visible-when": {
+                "field": "mode",
+                "eq": "CNC"
+              }
+            },
+            "depth": {
+              "type": "number",
+              "title": "CNC · высота ребра в узле, мм",
+              "default": 150,
+              "minimum": 40,
+              "maximum": 400,
+              "x-solidcraft-visible-when": {
+                "field": "mode",
+                "eq": "CNC"
+              }
+            },
+            "plate": {
+              "type": "number",
+              "title": "CNC · толщина пластины, мм",
+              "default": 18,
+              "minimum": 9,
+              "maximum": 50,
+              "x-solidcraft-visible-when": {
+                "field": "mode",
+                "eq": "CNC"
+              }
+            },
+            "tool": {
+              "type": "number",
+              "title": "CNC · диаметр фрезы, мм",
+              "default": 6,
+              "minimum": 2,
+              "maximum": 16,
+              "x-solidcraft-visible-when": {
+                "field": "mode",
+                "eq": "CNC"
+              }
+            },
+            "length": {
+              "type": "number",
+              "title": "CNC · длина заготовок, мм",
+              "default": 2440,
+              "minimum": 300,
+              "maximum": 6000,
+              "x-solidcraft-visible-when": {
+                "field": "mode",
+                "eq": "CNC"
+              }
+            },
+            "width": {
+              "type": "number",
+              "title": "CNC · ширина доски, мм",
+              "default": 250,
+              "minimum": 80,
+              "maximum": 2500,
+              "x-solidcraft-visible-when": {
+                "field": "mode",
+                "eq": "CNC"
+              }
+            },
+            "sheet": {
+              "type": "number",
+              "title": "CNC · ширина листа пластин, мм",
+              "default": 1220,
+              "minimum": 200,
+              "maximum": 3000,
+              "x-solidcraft-visible-when": {
+                "field": "mode",
+                "eq": "CNC"
+              }
+            },
+            "space": {
+              "type": "number",
+              "title": "Между деталями, мм",
+              "default": 4,
+              "minimum": 1,
+              "maximum": 100,
+              "x-solidcraft-visible-when": {
+                "field": "view",
+                "eq": "Layout"
+              }
+            },
+            "margin": {
+              "type": "number",
+              "title": "Поле, мм",
+              "default": 6,
+              "minimum": 2,
+              "maximum": 150,
+              "x-solidcraft-visible-when": {
+                "field": "view",
+                "eq": "Layout"
+              }
+            },
+            "page": {
+              "type": "integer",
+              "title": "Лист (0 — все)",
+              "default": 0,
+              "minimum": 0,
+              "maximum": 1000,
+              "x-solidcraft-visible-when": {
+                "field": "view",
+                "eq": "Layout"
+              }
+            },
+            "frames": {
+              "type": "boolean",
+              "title": "Рамки и номера",
+              "default": true,
+              "x-solidcraft-visible-when": {
+                "field": "view",
+                "eq": "Layout"
+              }
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "view",
+            "frequency",
+            "diameter",
+            "scale",
+            "mark",
+            "gap"
+          ],
+          "x-solidcraft-icon": "dome.svg"
+        }
+      }
+    ]
+  }
+}
