@@ -1,0 +1,7 @@
+node_modules/
+generated.js
+*.zip
+*.scasm
+domecraft/dome.wasm
+run*/
+limits.json
