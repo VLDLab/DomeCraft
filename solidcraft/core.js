@@ -136,3 +136,4 @@ function packSheets(d,p){
  }
  return pages
 }
+function place(x,y,z,o){return [0,1,2].flatMap(i=>[x[i],y[i],z[i],o[i]])}

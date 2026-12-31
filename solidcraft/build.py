@@ -1,22 +1,70 @@
+"""Build the SolidCraft component and the two installation archives."""
+import copy
+import json
 from pathlib import Path
-import json,sys,os,subprocess,zipfile
-os.chdir(Path(__file__).resolve().parent)
-s=Path('index.html').read_text(encoding='utf8')
-db=json.loads(s.split('const db=')[1].split(';')[0])
-for p,e,l,h,i in db.values():
- for group in h:del group[1:]
-m=json.load(open('domecraft/plugin.json',encoding='utf8'))
-props=m['runtime']['entries'][0]['input_schema']['properties']
-defs={k:a['default'] for k,a in props.items()}
-core='const defaults='+json.dumps(defs)+';\nconst db='+json.dumps(db,separators=(',',':'))+';\n'+s[s.index('const mul='):s.index('axis=[[1,0,0]')].rstrip().rstrip(',')+';\n'+Path('core.js').read_text(encoding='utf8')
-code='import {run} from "craft:plugin/commands@0.1.0";\nconst budget=2200;\n'+core+Path('adapter.js').read_text(encoding='utf8')
-Path('generated.js').write_text(code,encoding='utf8')
-if '--js-only' in sys.argv:sys.exit()
-if '--pack-only' not in sys.argv:
- tool=next(p/'node_modules/@bytecodealliance/jco/dist/jco.js' for p in [Path('.'),Path('..')] if (p/'node_modules/@bytecodealliance/jco/dist/jco.js').exists())
- subprocess.run(['node',str(tool),'componentize','generated.js','-w','api.wit','-o','domecraft/dome.wasm','-d','all'],check=True)
-for xl in [False,True]:
- if xl:m['runtime']['limits']['host_calls']=2200
- with zipfile.ZipFile('DomeCraft-0.5.1'+('-XL' if xl else '')+'.zip','w',zipfile.ZIP_DEFLATED) as z:
-  z.writestr('plugin.json',json.dumps(m,ensure_ascii=False))
-  for n in ['dome.wasm','dome.svg']:z.write('domecraft/'+n,n)
+import subprocess
+import sys
+import zipfile
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parent
+
+
+def read(path):
+    return path.read_text(encoding="utf-8")
+
+
+def manifest():
+    return json.loads(read(HERE / "domecraft/plugin.json"))
+
+
+def model_source(plugin):
+    table = read(ROOT / "geometry-data.js").strip()
+    if not table.startswith("const db=") or not table.endswith(";"):
+        raise ValueError("Expected a geometry table in geometry-data.js")
+    db = json.loads(table.removeprefix("const db=")[:-1])
+    # The solid model builds its own faces. Keep only hub directions.
+    for _, _, _, hubs, _ in db.values():
+        for hub in hubs:
+            del hub[1:]
+    fields = plugin["runtime"]["entries"][0]["input_schema"]["properties"]
+    defaults = {k: v["default"] for k, v in fields.items()}
+    return (
+        "const defaults=" + json.dumps(defaults) + ";\n"
+        "const db=" + json.dumps(db, separators=(",", ":")) + ";\n"
+        + read(ROOT / "vectors.js")
+        + read(HERE / "core.js")
+    )
+
+
+def main():
+    plugin = manifest()
+    code = (
+        'import {run} from "craft:plugin/commands@0.1.0";\nconst budget=2200;\n'
+        + model_source(plugin)
+        + read(HERE / "adapter.js")
+    )
+    (HERE / "generated.js").write_text(code, encoding="utf-8")
+    if "--js-only" in sys.argv:
+        return
+    if "--pack-only" not in sys.argv:
+        tool = Path("node_modules/@bytecodealliance/jco/dist/jco.js")
+        jco = next((p / tool for p in (HERE, ROOT) if (p / tool).is_file()), None)
+        if not jco:
+            sys.exit("Run npm ci in solidcraft/ first")
+        subprocess.run(["node", str(jco), "componentize", "generated.js",
+                        "-w", "api.wit", "-o", "domecraft/dome.wasm",
+                        "-d", "all"], cwd=HERE, check=True)
+    for suffix in ("", "-XL"):
+        config = copy.deepcopy(plugin)
+        if suffix:
+            config["runtime"]["limits"]["host_calls"] = 2200
+        path = HERE / f"DomeCraft-{plugin['version']}{suffix}.zip"
+        with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("plugin.json", json.dumps(config, ensure_ascii=False))
+            for name in ("dome.wasm", "dome.svg"):
+                archive.write(HERE / "domecraft" / name, name)
+
+
+if __name__ == "__main__":
+    main()

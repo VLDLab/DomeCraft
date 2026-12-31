@@ -1,6 +1,5 @@
 function call(command,params){return JSON.parse(run(command,JSON.stringify(params)))}
 function fail(field,reason){throw {tag:'invalid-input',val:{field,reason}}}
-function place(x,y,z,o){return [0,1,2].flatMap(i=>[x[i],y[i],z[i],o[i]])}
 function sketch(loops){
  const points=[{id:'origin',pos:[0,0],fixed:true}],curves=[],counters={p:0,a:0,l:0,c:0},outer=[]
  function pt(p){points.push({id:'p'+(++counters.p),pos:p.slice(0,2),fixed:false});return points.length-1}
