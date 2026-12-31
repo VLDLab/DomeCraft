@@ -43,10 +43,5 @@ for f in (2,4,6):
  print(f,len(P),len(E),L,Counter(x[0] for x in ids))
  out[f]=[P.tolist(),[[i,j,L.index(round(np.linalg.norm(P[i]-P[j]),6))] for i,j in E],L,list(hubs.values()),ids]
 from pathlib import Path
-page = Path(__file__).with_name("index.html")
-before, marker, rest = page.read_text(encoding="utf-8").partition("const db=")
-old, sep, after = rest.partition(";")
-if not marker or not sep:
-    raise ValueError("Missing geometry table")
-json.loads(old)
-page.write_text(before + marker + json.dumps(out,default=int,separators=(',',':')) + sep + after,encoding="utf-8")
+target = Path(__file__).with_name("geometry-data.js")
+target.write_text("const db=" + json.dumps(out, default=int, separators=(",", ":")) + ";\n", encoding="utf-8")

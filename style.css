@@ -1,0 +1,52 @@
+*{box-sizing:border-box}
+body{margin:0;background:#10191f;color:#edf3f4;font:14px system-ui;--a:#bafa85;--m:#9cb0b8}
+header,.row,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:8px}
+header{padding:15px 4%;border-bottom:1px solid #304049}
+strong{font-size:21px;letter-spacing:-.8px}
+strong span,small{color:var(--a)}
+small,b{font:600 11px monospace;letter-spacing:1px}
+main{display:grid;grid-template-columns:1fr 338px;min-height:calc(100dvh - 60px)}
+section{position:relative;overflow:hidden;background:radial-gradient(ellipse,#29404a 0%,#14232b 68%,#101a21);min-height:560px}
+canvas{width:100%;height:100%;position:absolute;touch-action:none;cursor:grab}
+aside{border-left:1px solid #304049;padding:24px;background:#152128}
+h2{font-size:19px;margin:0 0 20px}
+button,input,select{font:inherit;color:inherit;background:#22333d;border:1px solid #384a54;border-radius:8px;padding:10px;min-width:0}
+button,select{cursor:pointer}
+button:hover{border-color:var(--a)}
+.on,#save{background:var(--a);color:#132019;border-color:transparent;font-weight:650}
+nav>*{flex:1}
+label,p,footer{color:var(--m);font-size:13px}
+label{display:block;margin:15px 0 7px}
+label>*{display:block;width:100%;margin-top:7px;color:white}
+.row label{flex:1;min-width:0}
+hr{border:0;border-top:1px solid #35434a;margin:21px 0}
+article{position:absolute;left:4%;top:4%;pointer-events:none}
+h1{margin:6px 0;font-size:clamp(20px,2.3vw,34px);letter-spacing:-1px}
+footer{position:absolute;bottom:4%;left:4%;right:4%;flex-wrap:wrap}
+footer button{padding:8px 12px}
+#stats{line-height:1.9}
+#bom{max-height:165px;overflow:auto;margin:12px 0}
+#bom button{display:flex;width:100%;justify-content:space-between;border:0;border-radius:4px;background:transparent;padding:6px;font-size:13px}
+#bom button:hover,#bom .sel{background:#30434d}
+i{display:inline-block;width:10px;height:10px;border-radius:100%;margin-right:9px}
+#save{width:100%;padding:13px}
+p{line-height:1.5;margin:9px 0}
+#warn{color:#ffbe79}
+#top{position:absolute;top:4%;right:4%}
+summary{cursor:pointer;color:var(--a)}
+details{margin-top:14px}
+header strong{display:flex;align-items:center}
+svg{margin-right:9px}
+
+@media(max-width:760px){main{display:block}
+section{height:52dvh;min-height:365px}
+aside{padding:18px}
+footer{font-size:11px}
+header{padding:10px 4%}
+#top{font-size:12px}
+h1{font-size:19px}
+article p{font-size:12px}
+footer button{padding:7px 9px}
+}
+
+#sample{width:100%}
